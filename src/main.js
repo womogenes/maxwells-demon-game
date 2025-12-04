@@ -15,6 +15,7 @@ const $ = document.querySelector.bind(document);
 const WIDTH = 800;
 const HEIGHT = 600;
 const WALL_SIZE = 20;
+const NUM_BALLS = 1000;
 
 // module aliases
 const { Engine, Events, Vector, Render, Runner, Bodies, Body, Composite } =
@@ -43,12 +44,15 @@ const render = Render.create({
 
 // Create initial set of balls
 const minSpeed = 0.1;
-const speedThresh = 3;
-const maxSpeed = 5;
+const speedThresh = 1;
+const maxSpeed = 2;
 
 const balls = [];
-for (let i = 0; i < 1000; i++) {
-  const x = Math.random() * (WIDTH / 2 - WALL_SIZE) + WALL_SIZE;
+for (let i = 0; i < NUM_BALLS; i++) {
+  // const x = Math.random() * (WIDTH / 2 - WALL_SIZE * 2) + WALL_SIZE;
+  // const y = Math.random() * (HEIGHT - WALL_SIZE * 2) + WALL_SIZE;
+
+  const x = Math.random() * (WIDTH - WALL_SIZE * 2) + WALL_SIZE;
   const y = Math.random() * (HEIGHT - WALL_SIZE * 2) + WALL_SIZE;
 
   const speed = Math.random() * (maxSpeed - minSpeed) + minSpeed;
@@ -119,6 +123,13 @@ const walls = [
     wallOpts
   ),
 ];
+const block = Bodies.rectangle(
+  WIDTH / 2,
+  HEIGHT / 2,
+  WALL_SIZE,
+  WALL_SIZE,
+  wallOpts
+);
 
 Events.on(engine, 'collisionStart', (event) => {
   event.pairs.forEach((pair) => {
@@ -147,26 +158,7 @@ Events.on(engine, 'collisionStart', (event) => {
 });
 
 // add all of the bodies to the world
-Composite.add(engine.world, [...balls, ...walls]);
-
-// fade old frames instead of clearing instantly
-Events.on(render, 'afterRender', () => {
-  const ctx = render.context;
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-});
-
-render.options.hasBounds = false;
-render.options.pixelRatio = 1;
-render.options.wireframes = false;
-render.options.background = 'transparent';
-render.options.enableSleeping = false;
-render.options.showVelocity = false;
-render.options.showCollisions = false;
-render.options.showDebug = false;
-render.options.showPositions = false;
-
-render.options.clear = false; // IMPORTANT
+Composite.add(engine.world, [...balls, ...walls, block]);
 
 // run the renderer
 Render.run(render);
@@ -176,3 +168,40 @@ const runner = Runner.create();
 
 // run the engine
 Runner.run(runner, engine);
+
+window.setInterval(() => {
+  let counts = [
+    [0, 0],
+    [0, 0],
+  ];
+
+  for (let ball of balls) {
+    // console.log(ball.position);
+    let colorIdx;
+    if (ball.render.fillStyle == '#db5b3b') {
+      colorIdx = 0;
+    } else {
+      colorIdx = 1;
+    }
+    let posIdx = ball.position.x < WIDTH / 2 ? 0 : 1;
+    counts[colorIdx][posIdx]++;
+  }
+
+  let score = counts[0][1] + counts[1][0];
+  // $('#entropy-counter').innerText = JSON.stringify(counts);
+  $('#entropy-counter').innerText = `Score: ${score}/${NUM_BALLS}`;
+}, 100);
+
+let blocked = true;
+
+window.onkeydown = (e) => {
+  console.log(e.key);
+
+  if (blocked) {
+    Composite.remove(engine.world, [block]);
+    blocked = false;
+  } else {
+    Composite.add(engine.world, block);
+    blocked = true;
+  }
+};

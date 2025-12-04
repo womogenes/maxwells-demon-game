@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="h-full">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
@@ -8,12 +8,22 @@
     <title>Maxwell's Demon</title>
     <link rel="icon" href="https://fav.farm/😈" />
 
+    <link rel="stylesheet" href="src/style.css" />
+
     <script src="lib/p5.min.js" defer></script>
     <script src="lib/matter.min.js" defer></script>
     <script src="src/main.js" defer></script>
   </head>
-  <body>
-    <h1>Maxwell's Demon</h1>
-    <main></main>
+  <body class="flex items-center justify-center w-full h-full">
+    <div class="flex flex-col gap-2 w-[800px]">
+      <h1 class="text-2xl font-black">Maxwell's Demon</h1>
+      <p>
+        Press space to toggle opening in the wall. Separate the red and blue
+        particles! <br />
+        Score is calculated as (# red balls on right) + (# blue balls on left)
+      </p>
+      <p id="entropy-counter">Score: 0</p>
+      <main></main>
+    </div>
   </body>
 </html>
